@@ -11,6 +11,8 @@ DEV_TOOLS_VERSION ?= v0.9.0
 ## Shared Development Tools
 
 include bin/dev-tools.mk
+include $(call dev-tools-module,tag)
+include $(call dev-tools-module,help)
 
 GOLANGCI_LINT := bin/golangci-lint
 
@@ -24,9 +26,6 @@ RUN_ARGS ?=
 GOOS ?= $(shell go env GOOS)
 GOARCH ?= $(shell go env GOARCH)
 
-.PHONY: help
-help: ## Show available targets.
-	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "%-15s %s\n", $$1, $$2}'
 
 .PHONY: build
 build: ## Build the submux binary.
