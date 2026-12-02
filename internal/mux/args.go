@@ -16,7 +16,7 @@ func Args(root, output, video string, subs []discovery.Subtitle, opts Options) [
 	return args
 }
 
-// trackArgs builds metadata flags for a subtitle input.
+// trackArgs builds metadata flags for one subtitle input.
 func trackArgs(video string, sub discovery.Subtitle, opts Options) []string {
 	meta := detectMetadata(video, sub.Path)
 	id := trackID(sub)

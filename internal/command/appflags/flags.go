@@ -18,9 +18,12 @@ const (
 
 // Flags holds the shared command settings.
 type Flags struct {
-	Process   process.Config
+	// Process contains the shared release-processing options.
+	Process process.Config
+	// LogFormat selects the logger's output encoding.
 	LogFormat appkitlogging.LogFormat
-	Debug     bool
+	// Debug enables detailed diagnostic logging.
+	Debug bool
 }
 
 // Register adds processing and logging flags to a command.

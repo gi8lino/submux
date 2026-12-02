@@ -12,8 +12,11 @@ import (
 
 // copyTree copies a directory tree and restores its metadata.
 func copyTree(ctx context.Context, root, dest string) error {
+	// directory stores source metadata until its children have been copied.
 	type directory struct {
+		// path is the destination directory to restore metadata on.
 		path string
+		// info is the source directory metadata captured during traversal.
 		info fs.FileInfo
 	}
 
@@ -111,12 +114,15 @@ func copyFile(ctx context.Context, source, target string, info fs.FileInfo) erro
 	return os.Chtimes(target, info.ModTime(), info.ModTime())
 }
 
+// contextReader interrupts reads when its context is canceled.
 type contextReader struct {
+	// ctx is checked before every read.
 	ctx context.Context
-	r   io.Reader
+	// r is the underlying file reader.
+	r io.Reader
 }
 
-// Read reads until the context is canceled.
+// Read returns data from the underlying reader unless the context is canceled.
 func (r contextReader) Read(p []byte) (int, error) {
 	if err := r.ctx.Err(); err != nil {
 		return 0, err

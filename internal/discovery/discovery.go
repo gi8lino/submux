@@ -5,18 +5,25 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"strings"
+
+	"github.com/gi8lino/submux/internal/pathutil"
 )
 
 // Subtitle represents a sidecar and its optional VobSub binary companion.
 type Subtitle struct {
-	Path      string
+	// Path is the subtitle path relative to the release root.
+	Path string
+	// Companion is the paired VobSub binary path, or empty when there is none.
 	Companion string
 }
 
 // Inventory contains the discovered video and subtitle paths relative to a release.
 type Inventory struct {
-	Videos    []string
+	// Videos contains supported video paths relative to the release root.
+	Videos []string
+	// Subtitles contains discovered sidecars, with VobSub pairs represented once.
 	Subtitles []Subtitle
 }
 
@@ -72,7 +79,7 @@ func Scan(root string) (Inventory, error) {
 	return result, nil
 }
 
-// validateEntry rejects transaction markers, symlinks and special files.
+// validateEntry rejects transaction markers, symlinks, and special files.
 func validateEntry(path string, d fs.DirEntry) error {
 	if strings.HasPrefix(strings.ToLower(d.Name()), ".submux-") {
 		return fmt.Errorf("unfinished submux transaction: %s", path)
@@ -89,7 +96,7 @@ func validateEntry(path string, d fs.DirEntry) error {
 	return nil
 }
 
-// isSample reports whether a name identifies a sample.
+// isSample reports whether a name contains sample as a standalone token.
 func isSample(name string) bool {
-	return strings.Contains(strings.ToLower(name), "sample")
+	return slices.Contains(pathutil.Tokens(name), "sample")
 }

@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// pairSubtitles includes each VobSub pair once, using its index as the input.
+// pairSubtitles includes each VobSub pair once and uses its index as the input.
 func pairSubtitles(raw []string) ([]Subtitle, error) {
 	var result []Subtitle
 	paired := make(map[string]bool)

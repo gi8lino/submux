@@ -11,13 +11,17 @@ import (
 
 // Job describes a video and its uniquely assigned subtitles.
 type Job struct {
-	Video     string
+	// Video is the video path relative to the release root.
+	Video string
+	// Subtitles contains the sidecars assigned to Video.
 	Subtitles []discovery.Subtitle
 }
 
 // Plan describes all video assignments and any unassigned subtitles.
 type Plan struct {
-	Jobs      []Job
+	// Jobs contains each discovered video and its assigned subtitles.
+	Jobs []Job
+	// Unmatched contains subtitles that could not be assigned unambiguously.
 	Unmatched []discovery.Subtitle
 }
 
@@ -42,7 +46,7 @@ func Build(inv discovery.Inventory) Plan {
 	return p
 }
 
-// match returns a unique candidate, or unmatched for ambiguous input.
+// match returns the unique video candidate, or unmatched for ambiguous input.
 func match(sub string, videos []string) int {
 	id, valid := episode(sub)
 	if !valid {
@@ -138,7 +142,7 @@ func unique(candidates []int) int {
 	return candidates[0]
 }
 
-// validCandidate reports whether the candidate identifies a valid video.
+// validCandidate reports whether i identifies a video with an unambiguous episode ID.
 func validCandidate(i int, videos []string) bool {
 	return i != unmatched && compatibleEpisode("", videos[i])
 }

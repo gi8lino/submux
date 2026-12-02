@@ -72,7 +72,7 @@ func Process(ctx context.Context, root string, cfg Config, log *slog.Logger, run
 	return nil
 }
 
-// validatePlan checks unmatched subtitles and output collisions.
+// validatePlan checks unmatched subtitles and output collisions before mutation.
 func validatePlan(root string, plan matching.Plan, cfg Config, log *slog.Logger) error {
 	for _, sub := range plan.Unmatched {
 		log.Warn("preserving unmatched subtitle",
@@ -87,7 +87,7 @@ func validatePlan(root string, plan matching.Plan, cfg Config, log *slog.Logger)
 	return mux.Preflight(root, plan.Jobs)
 }
 
-// logPlan logs subtitle assignments and the planned destination.
+// logPlan logs subtitle assignments, unchanged videos, and the planned destination.
 func logPlan(plan matching.Plan, target string, log *slog.Logger) {
 	for _, job := range plan.Jobs {
 		if len(job.Subtitles) == 0 {

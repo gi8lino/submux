@@ -7,7 +7,7 @@ import (
 	"github.com/gi8lino/submux/internal/cli"
 )
 
-// Version is set by the release build.
+// Version is the version string injected by the release build.
 var Version = "dev"
 
 // main executes the submux CLI.

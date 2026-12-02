@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/gi8lino/submux/internal/discovery"
+	"github.com/gi8lino/submux/internal/matching"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -52,6 +53,48 @@ func TestRun(t *testing.T) {
 		_, err := Run(context.Background(), filepath.Join(t.TempDir(), "missing"), nil)
 		require.Error(t, err)
 	})
+}
+
+func TestMergeRetainsRecoveryMarkerAfterCleanupFailure(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	videoPath := filepath.Join(root, "Movie.mkv")
+	subtitlePath := filepath.Join(root, "Movie.srt")
+	require.NoError(t, os.WriteFile(videoPath, []byte("original"), 0o600))
+	require.NoError(t, os.WriteFile(subtitlePath, []byte("subtitle"), 0o600))
+
+	err := Merge(
+		context.Background(),
+		root,
+		"mkvmerge",
+		matching.Job{Video: "Movie.mkv", Subtitles: []discovery.Subtitle{{Path: "Movie.srt"}}},
+		Options{},
+		true,
+		func(_ context.Context, _ string, args []string) (int, error) {
+			if err := os.WriteFile(args[1], []byte("muxed"), 0o600); err != nil {
+				return -1, err
+			}
+			if err := os.Remove(subtitlePath); err != nil {
+				return -1, err
+			}
+			if err := os.Mkdir(subtitlePath, 0o700); err != nil {
+				return -1, err
+			}
+			return 0, os.WriteFile(filepath.Join(subtitlePath, "keep"), []byte("keep"), 0o600)
+		},
+	)
+	require.Error(t, err)
+
+	contents, readErr := os.ReadFile(videoPath)
+	require.NoError(t, readErr)
+	assert.Equal(t, "muxed", string(contents))
+	stages, globErr := filepath.Glob(filepath.Join(root, ".submux-mux-*"))
+	require.NoError(t, globErr)
+	require.Len(t, stages, 1)
+	assert.FileExists(t, filepath.Join(stages[0], "transaction"))
+	_, scanErr := discovery.Scan(root)
+	assert.ErrorContains(t, scanErr, "unfinished submux transaction")
 }
 
 // TestDetectMetadata verifies subtitle metadata detection.

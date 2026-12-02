@@ -77,6 +77,18 @@ func TestBuild(t *testing.T) {
 
 		assert.Equal(t, unmatched, match("S03E01.srt", []string{"S03E01E02.mkv"}))
 	})
+
+	t.Run("equivalent_episode_formats", func(t *testing.T) {
+		t.Parallel()
+
+		p := Build(discovery.Inventory{
+			Videos:    []string{"Show.S01E02.mkv"},
+			Subtitles: []discovery.Subtitle{{Path: "Show.1x2.en.srt"}},
+		})
+		require.Len(t, p.Jobs, 1)
+		require.Len(t, p.Jobs[0].Subtitles, 1)
+		assert.Empty(t, p.Unmatched)
+	})
 }
 
 // TestEpisode verifies episode identifier parsing.
@@ -112,6 +124,30 @@ func TestEpisode(t *testing.T) {
 		id, ok := episode("Show.S123E456.mkv")
 		require.True(t, ok)
 		assert.Equal(t, "s123e456", id)
+	})
+
+	t.Run("single_digit_sxe_format", func(t *testing.T) {
+		t.Parallel()
+
+		id, ok := episode("Show.S1E2.mkv")
+		require.True(t, ok)
+		assert.Equal(t, "s01e02", id)
+	})
+
+	t.Run("one_by_two_format", func(t *testing.T) {
+		t.Parallel()
+
+		id, ok := episode("Show.1x02.mkv")
+		require.True(t, ok)
+		assert.Equal(t, "s01e02", id)
+	})
+
+	t.Run("equivalent_spellings_in_path", func(t *testing.T) {
+		t.Parallel()
+
+		id, ok := episode("S1E2/Show.S01E02.de.srt")
+		require.True(t, ok)
+		assert.Equal(t, "s01e02", id)
 	})
 
 	t.Run("separated_multi_episode", func(t *testing.T) {

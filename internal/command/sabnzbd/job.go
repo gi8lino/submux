@@ -7,9 +7,13 @@ import (
 
 // Job contains the metadata supplied by SABnzbd.
 type Job struct {
-	Directory      string
-	Status         string
-	State          string
+	// Directory is the absolute path to SABnzbd's completed job directory.
+	Directory string
+	// Status is SABnzbd's post-processing exit status.
+	Status string
+	// State is SABnzbd's overall job state.
+	State string
+	// FailureMessage explains why SABnzbd marked the job unsuccessful.
 	FailureMessage string
 }
 
@@ -28,7 +32,7 @@ func NormalizeArgs(args []string, getEnv func(string) string) []string {
 	return args
 }
 
-// isJobArgument recognizes the completed-directory argument from older SABnzbd releases.
+// isJobArgument reports whether arg is the absolute directory argument used by older SABnzbd releases.
 func isJobArgument(arg, directory string) bool {
 	return arg == directory && (arg == "" || filepath.IsAbs(arg))
 }

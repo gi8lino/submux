@@ -44,3 +44,32 @@ func TestScan(t *testing.T) {
 		require.Error(t, err)
 	})
 }
+
+// TestIsSample verifies standalone sample marker detection.
+func TestIsSample(t *testing.T) {
+	t.Parallel()
+
+	t.Run("exact_name", func(t *testing.T) {
+		t.Parallel()
+
+		assert.True(t, isSample("Sample"))
+	})
+
+	t.Run("separate_filename_token", func(t *testing.T) {
+		t.Parallel()
+
+		assert.True(t, isSample("Show-1080p-Sample.mkv"))
+	})
+
+	t.Run("embedded_in_word", func(t *testing.T) {
+		t.Parallel()
+
+		assert.False(t, isSample("Sampled.mkv"))
+	})
+
+	t.Run("plural_word", func(t *testing.T) {
+		t.Parallel()
+
+		assert.False(t, isSample("Samples.mkv"))
+	})
+}
