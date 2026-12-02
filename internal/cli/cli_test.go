@@ -18,7 +18,8 @@ func TestRun(t *testing.T) {
 		t.Setenv("PATH", t.TempDir())
 		t.Setenv("SUBMUX__MKVMERGE", filepath.Join(t.TempDir(), "missing"))
 		var stdout, stderr bytes.Buffer
-		require.NoError(t, Run(context.Background(), []string{"merge", "--help"}, "test", &stdout, &stderr, emptyEnv))
+		err := Run(context.Background(), []string{"merge", "--help"}, "test", &stdout, &stderr, emptyEnv)
+		require.NoError(t, err)
 		assert.Contains(t, stdout.String(), "mkvmerge")
 		assert.Empty(t, stderr.String())
 	})

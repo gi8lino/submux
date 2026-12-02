@@ -44,7 +44,13 @@ func TestProcess(t *testing.T) {
 		root, dest := t.TempDir(), t.TempDir()
 		put(t, root, "S03E01.mkv")
 		put(t, root, "S03E02.mkv")
-		err := Process(ctx, root, Config{Destination: dest}, log, func(context.Context, string, []string) (int, error) { return -1, errors.New("must not run") })
+		err := Process(
+			ctx,
+			root,
+			Config{Destination: dest},
+			log,
+			func(context.Context, string, []string) (int, error) { return -1, errors.New("must not run") },
+		)
 		require.NoError(t, err)
 		exists(t, filepath.Join(dest, filepath.Base(root), "S03E02.mkv"), true)
 		exists(t, root, false)
@@ -56,7 +62,11 @@ func TestProcess(t *testing.T) {
 		root := t.TempDir()
 		put(t, root, "S03E01.mp4")
 		put(t, root, "Subs/S03E01/German.srt")
-		cfg := Config{RemoveSubtitles: true, RemoveEmptyDirs: true, Mux: mux.Options{DetectLanguage: true}}
+		cfg := Config{
+			RemoveSubtitles: true,
+			RemoveEmptyDirs: true,
+			Mux:             mux.Options{DetectLanguage: true},
+		}
 		err := Process(ctx, root, cfg, log, func(_ context.Context, _ string, args []string) (int, error) {
 			return 0, os.WriteFile(args[1], []byte("muxed"), 0o600)
 		})
@@ -72,9 +82,18 @@ func TestProcess(t *testing.T) {
 		root, dest := t.TempDir(), t.TempDir()
 		put(t, root, "Movie.mkv")
 		put(t, root, "Movie.srt")
-		err := Process(ctx, root, Config{Destination: dest, RemoveSubtitles: true}, log, func(_ context.Context, _ string, args []string) (int, error) {
-			return 2, os.WriteFile(args[1], []byte("broken"), 0o600)
-		})
+		err := Process(
+			ctx,
+			root,
+			Config{
+				Destination:     dest,
+				RemoveSubtitles: true,
+			},
+			log,
+			func(_ context.Context, _ string, args []string) (int, error) {
+				return 2, os.WriteFile(args[1], []byte("broken"), 0o600)
+			},
+		)
 		require.Error(t, err)
 		b, e := os.ReadFile(filepath.Join(root, "Movie.mkv"))
 		require.NoError(t, e)
@@ -89,7 +108,16 @@ func TestProcess(t *testing.T) {
 		root := t.TempDir()
 		put(t, root, "Movie.mkv")
 		put(t, root, "Movie.srt")
-		err := Process(ctx, root, Config{DryRun: true, RemoveSubtitles: true}, log, func(context.Context, string, []string) (int, error) { return -1, errors.New("must not run") })
+		err := Process(
+			ctx,
+			root,
+			Config{
+				DryRun:          true,
+				RemoveSubtitles: true,
+			},
+			log,
+			func(context.Context, string, []string) (int, error) { return -1, errors.New("must not run") },
+		)
 		require.NoError(t, err)
 		exists(t, filepath.Join(root, "Movie.srt"), true)
 	})

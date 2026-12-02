@@ -17,7 +17,13 @@ func TestScan(t *testing.T) {
 		t.Parallel()
 
 		root := t.TempDir()
-		for _, p := range []string{"Show.mkv", "Subs/Show.idx", "Subs/Show.sub", "Subs/English.srt", "Sample/example.mkv"} {
+		for _, p := range []string{
+			"Show.mkv",
+			"Subs/Show.idx",
+			"Subs/Show.sub",
+			"Subs/English.srt",
+			"Sample/example.mkv",
+		} {
 			p = filepath.Join(root, p)
 			require.NoError(t, os.MkdirAll(filepath.Dir(p), 0o755))
 			require.NoError(t, os.WriteFile(p, []byte("x"), 0o600))

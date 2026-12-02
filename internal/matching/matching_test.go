@@ -23,7 +23,13 @@ func TestBuild(t *testing.T) {
 	t.Run("filename_and_nested_episode", func(t *testing.T) {
 		t.Parallel()
 
-		p := Build(discovery.Inventory{Videos: []string{"Show.S03E01.mkv", "Show.S03E02.mkv"}, Subtitles: []discovery.Subtitle{{Path: "Show.S03E01.de.srt"}, {Path: "Subs/S03E02/English.srt"}}})
+		p := Build(discovery.Inventory{
+			Videos: []string{"Show.S03E01.mkv", "Show.S03E02.mkv"},
+			Subtitles: []discovery.Subtitle{
+				{Path: "Show.S03E01.de.srt"},
+				{Path: "Subs/S03E02/English.srt"},
+			},
+		})
 		require.Len(t, p.Jobs, 2)
 		require.Len(t, p.Jobs[0].Subtitles, 1)
 		require.Len(t, p.Jobs[1].Subtitles, 1)
@@ -35,7 +41,12 @@ func TestBuild(t *testing.T) {
 	t.Run("directory", func(t *testing.T) {
 		t.Parallel()
 
-		p := Build(discovery.Inventory{Videos: []string{"Episode 1/video.mkv", "Episode 2/video.mkv"}, Subtitles: []discovery.Subtitle{{Path: "Episode 2/Subs/German.srt"}}})
+		p := Build(discovery.Inventory{
+			Videos: []string{"Episode 1/video.mkv", "Episode 2/video.mkv"},
+			Subtitles: []discovery.Subtitle{
+				{Path: "Episode 2/Subs/German.srt"},
+			},
+		})
 		require.Len(t, p.Jobs, 2)
 		require.Len(t, p.Jobs[1].Subtitles, 1)
 		assert.Equal(t, "Episode 2/Subs/German.srt", p.Jobs[1].Subtitles[0].Path)
@@ -45,7 +56,13 @@ func TestBuild(t *testing.T) {
 	t.Run("ambiguous", func(t *testing.T) {
 		t.Parallel()
 
-		p := Build(discovery.Inventory{Videos: []string{"Show.S03E01.mkv", "Show.S03E02.mkv"}, Subtitles: []discovery.Subtitle{{Path: "German.srt"}, {Path: "S03E99.srt"}}})
+		p := Build(discovery.Inventory{
+			Videos: []string{"Show.S03E01.mkv", "Show.S03E02.mkv"},
+			Subtitles: []discovery.Subtitle{
+				{Path: "German.srt"},
+				{Path: "S03E99.srt"},
+			},
+		})
 		assert.Len(t, p.Unmatched, 2)
 	})
 
