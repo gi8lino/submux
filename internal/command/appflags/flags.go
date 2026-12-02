@@ -19,8 +19,8 @@ const (
 // Flags holds the shared command settings.
 type Flags struct {
 	Process   process.Config
-	LogFormat *appkitlogging.LogFormat
-	Debug     *bool
+	LogFormat appkitlogging.LogFormat
+	Debug     bool
 }
 
 // Register adds processing and logging flags to a command.
@@ -58,14 +58,15 @@ func Register(command *tinyflags.Command) *Flags {
 	command.BoolVar(&cfg.Mux.DefaultTrack, "default-subtitle-track", false, "Mark new subtitle tracks as default").
 		Section(sectionSubtitles)
 
-	flags.LogFormat = tinyflags.Enum(command.FlagSet, "log-format", appkitlogging.LogFormatText, "Log output format", appkitlogging.LogFormatText, appkitlogging.LogFormatJSON).
+	tinyflags.EnumVar(command.FlagSet, &flags.LogFormat, "log-format", appkitlogging.LogFormatText, "Log output format",
+		appkitlogging.LogFormatText,
+		appkitlogging.LogFormatJSON).
 		Section(sectionLogging).
-		Short("l").
-		Value()
-	flags.Debug = command.Bool("debug", false, "Enable detailed diagnostic logs").
-		Section(sectionLogging).Value()
+		Short("l")
+	command.BoolVar(&flags.Debug, "debug", false, "Enable detailed diagnostic logs").
+		Section(sectionLogging)
 
-	// Validate the effective value, including an untouched default, during ParseRunner.
+	// Validate the effective value, including the default.
 	command.Validate(func() error { return validateMkvmerge(cfg.Mkvmerge) })
 
 	return flags
@@ -73,5 +74,5 @@ func Register(command *tinyflags.Command) *Flags {
 
 // Logger creates the logger for the parsed command.
 func (f *Flags) Logger(stdout io.Writer) *slog.Logger {
-	return appkitlogging.Setup(*f.LogFormat, *f.Debug, stdout)
+	return appkitlogging.Setup(f.LogFormat, f.Debug, stdout)
 }
