@@ -49,7 +49,7 @@ env:
 | `--destination`                 | empty      | Move the release to this directory.            |
 | `--mkvmerge`                    | `mkvmerge` | Executable path, validated during CLI parsing. |
 | `--dry-run`                     | `false`    | Preview without changing files.                |
-| `--remove-subtitles`            | `true`     | Delete successfully merged sidecars.           |
+| `--remove-subtitles`            | `true`     | Delete successfully merged subtitles.          |
 | `--remove-empty-dirs`           | `true`     | Prune empty subtitle directories.              |
 | `--fail-on-unmatched-subtitles` | `false`    | Reject unmatched subtitles before muxing.      |
 | `--detect-subtitle-language`    | `true`     | Detect language from filenames.                |
