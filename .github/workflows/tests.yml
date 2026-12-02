@@ -1,0 +1,74 @@
+---
+name: Tests
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "cmd/**"
+      - "internal/**"
+      - "scripts/**"
+      - "go.mod"
+      - "go.sum"
+      - "Makefile"
+      - "bin/dev-tools.mk"
+      - "README.md"
+      - ".golangci*"
+      - "Dockerfile.goreleaser"
+      - ".goreleaser.yaml"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Download dependencies and development tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          make dev-tools
+          go mod download
+
+      - name: Verify module manifests
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+
+      - name: Format, lint and race-test
+        run: make verify
+
+      - name: Install integration test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mkvtoolnix ffmpeg jq
+
+      - name: Run smoke tests
+        run: make smoke
+
+      - name: Set up GoReleaser
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          version: v2.20.3
+          install-only: true
+
+      - name: Check GoReleaser configuration
+        run: goreleaser check

@@ -1,0 +1,10 @@
+# syntax=docker/dockerfile:1
+
+FROM alpine:3.24
+
+RUN apk add --no-cache mkvtoolnix
+
+ARG TARGETPLATFORM
+COPY ${TARGETPLATFORM}/submux /usr/local/bin/submux
+
+ENTRYPOINT ["/usr/local/bin/submux"]
