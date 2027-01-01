@@ -15,7 +15,7 @@ func Register(root *tinyflags.Command, stdout io.Writer, getEnv func(string) str
 	command.NoPositional()
 	flags := appflags.Register(command)
 
-	command.Run(func(ctx context.Context) error {
+	command.RunFunc(func(ctx context.Context) error {
 		return run(ctx, LoadJob(getEnv), flags.Process, flags.Logger(stdout))
 	})
 }
